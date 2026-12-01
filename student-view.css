@@ -23,3 +23,187 @@ body.is-playing #student-view{width:100%;min-height:0;padding:22px;border-radius
 @media(max-width:680px){body.is-playing .shell{width:calc(100% - 20px);padding-top:10px}body.is-playing #student-view{padding:18px 14px}.game-layout{grid-template-columns:minmax(0,1fr)}.question-area{min-height:0;padding:24px 12px}.game-sidebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.class-score-card{grid-column:1/-1}.score-panel{min-height:0;padding:12px}.main-score strong{font-size:42px}}
 @media(max-width:420px){.game-sidebar{grid-template-columns:1fr}.class-score-card{grid-column:auto}.level-progress-card{padding:14px}.level-road{display:grid;grid-template-columns:auto minmax(10px,1fr) auto minmax(10px,1fr) auto minmax(10px,1fr) auto;align-items:start}.level-step{display:grid;justify-items:center;gap:4px}.level-step small{font-size:7px;white-space:nowrap}.level-connector{width:auto;height:3px;margin:13px 3px 0}}
 .level-step.current span{border-color:#628b67;background:#628b67;color:#fff}.level-step.current small,.level-step.available small{color:#527a58;font-weight:700}.level-step:not(.available){opacity:.42}
+/* Mänguala jääb rahulikuks, kuid veidi rõõmsamaks */
+body.is-playing .question-area {
+  border-color: #dce8d8;
+  background: linear-gradient(145deg, #fbfdf8, #eef7eb);
+}
+
+body.is-playing .equation {
+  color: #294233;
+}
+
+body.is-playing .answer-form {
+  border-radius: 16px;
+  box-shadow: 0 5px 16px rgba(45, 66, 48, 0.08);
+}
+
+body.is-playing .number-pad button {
+  min-height: 50px;
+  border-radius: 13px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+body.is-playing .number-pad button:hover {
+  border-color: #9cbd98;
+  background: #f4faf1;
+}
+
+body.is-playing .number-pad button[data-action="submit"] {
+  border-color: #4f8a60;
+  background: #4f8a60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .number-pad button,
+  .primary,
+  .level-choice {
+    transition: none;
+  }
+}
+
+/* Mänguekraanil on värvid pehmed ja klahvid selgelt vajutatavad. */
+body.is-playing .question-label {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #edf5eb;
+  color: #638569;
+}
+
+body.is-playing .level-progress-card,
+body.is-playing .score-panel {
+  border-color: #dce8d8;
+  box-shadow: 0 5px 16px rgba(45, 66, 48, 0.045);
+}
+
+body.is-playing .level-step.current span,
+body.is-playing .level-step.complete span {
+  border-color: #4f8a60;
+  background: #4f8a60;
+}
+
+body.is-playing .number-pad button {
+  min-height: 52px;
+  box-shadow: 0 3px 7px rgba(45, 66, 48, 0.07);
+}
+
+body.is-playing .number-pad button[data-action="submit"] {
+  box-shadow: 0 4px 10px rgba(55, 112, 69, 0.2);
+}
+
+/* Tähista uue taseme avanemist ühe lühikese esiletõstega. */
+body.is-playing .level-step span {
+  transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease;
+}
+
+body.is-playing .level-step.current span {
+  animation: level-arrival 650ms cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+body.is-playing .level-step.current small {
+  animation: level-label-arrival 420ms ease-out;
+}
+
+body.is-playing .level-connector {
+  transition: background-color 400ms ease;
+}
+
+body.is-playing .level-step.complete + .level-connector {
+  background-color: #79ad78;
+}
+
+@keyframes level-arrival {
+  0% {
+    transform: scale(0.78);
+    box-shadow: 0 0 0 0 rgba(79, 138, 96, 0);
+  }
+  55% {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 7px rgba(79, 138, 96, 0.18);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 3px rgba(79, 138, 96, 0.1);
+  }
+}
+
+@keyframes level-label-arrival {
+  0% { opacity: 0.55; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .level-step.current span,
+  body.is-playing .level-step.current small {
+    animation: none;
+  }
+
+  body.is-playing .level-step span,
+  body.is-playing .level-connector {
+    transition: none;
+  }
+}
+
+/* Hoia punktisumma tasemete juures suurelt nähtaval. */
+body.is-playing .level-progress-head {
+  align-items: center;
+  gap: 12px;
+}
+
+body.is-playing .level-title-block {
+  justify-items: start;
+}
+
+body.is-playing .level-progress-count {
+  margin-top: 3px;
+}
+
+body.is-playing .score-highlight {
+  display: grid;
+  min-width: 82px;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 11px;
+  border: 1px solid #d6e7d2;
+  border-radius: 14px;
+  background: #eaf4e7;
+}
+
+body.is-playing .score-highlight span {
+  color: #638569;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+body.is-playing .score-highlight strong {
+  color: #315f3d;
+  font: 800 clamp(30px, 4vw, 42px)/1 Manrope, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+body.is-playing .score-panel {
+  min-height: 0;
+  justify-content: center;
+}
+
+body.is-playing .score-details {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 0;
+}
+
+@media (max-width: 420px) {
+  body.is-playing .score-highlight {
+    min-width: 72px;
+    padding: 7px 9px;
+  }
+
+  body.is-playing .score-highlight strong {
+    font-size: 30px;
+  }
+
+  body.is-playing .score-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

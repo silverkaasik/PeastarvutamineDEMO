@@ -127,7 +127,7 @@ function mountStudentView() {
       </section>
       <aside class="game-sidebar" aria-label="Tunni tasemed ja sinu tulemus">
         <section class="level-progress-card">
-          <div class="level-progress-head"><div><span class="level-progress-label">TUNNI TASED</span><strong id="stage-title">Valmistun…</strong></div><span class="level-progress-count" id="stage-count">1. tase</span></div>
+          <div class="level-progress-head"><div class="level-title-block"><span class="level-progress-label">TUNNI TASED</span><strong id="stage-title">Valmistun…</strong><span class="level-progress-count" id="stage-count">1. tase</span></div><div class="score-highlight" aria-label="Sinu punktisumma"><span>PUNKTE</span><strong id="my-score">0</strong></div></div>
           <div class="level-road">
             <div class="level-step" data-tier="1"><span>1</span><small>Kuni 10</small></div><div class="level-connector"></div>
             <div class="level-step" data-tier="2"><span>2</span><small>Kuni 20</small></div><div class="level-connector"></div>
@@ -137,7 +137,6 @@ function mountStudentView() {
           <p class="stage-progress" id="stage-progress">Tunnis valitud harjutustasemed</p>
         </section>
         <section class="score-panel" aria-label="Sinu tulemus">
-          <div class="main-score"><span class="main-score-label">PUNKTE</span><strong id="my-score">0</strong><small>punkti</small></div>
           <div class="score-details"><div><span>ÕIGEID</span><strong id="my-correct">0</strong></div><div><span>TÄPSUS</span><strong id="accuracy-live">0%</strong></div><div><span>PROOVITUD</span><strong id="attempts">0</strong></div></div>
         </section>
         <section class="class-score-card"><span>KLASSI EDETABEL</span><ol class="student-board" id="student-board"></ol></section>
