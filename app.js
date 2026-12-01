@@ -115,7 +115,7 @@ function mountStudentView() {
         <p class="feedback" id="feedback" aria-live="polite">Sisesta vastus või kasuta numbriklahve</p>
         <form id="answer-form" class="answer-form">
           <label class="visually-hidden" for="answer-input">Sinu vastus</label>
-          <input id="answer-input" type="number" inputmode="numeric" autocomplete="off" placeholder="?" required>
+          <input id="answer-input" type="number" inputmode="none" autocomplete="off" placeholder="?" required>
           <button class="submit-button" type="submit" aria-label="Kontrolli vastust">=</button>
         </form>
         <div class="number-pad" id="number-pad" aria-label="Numbriklahvistik">
