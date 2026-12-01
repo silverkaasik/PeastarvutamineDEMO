@@ -146,6 +146,8 @@ function mountStudentView() {
   $('#finish-game').addEventListener('click', finishStudentGame);
   $('#answer-form').addEventListener('submit', submitAnswer);
   $('#number-pad').addEventListener('click', handleNumberPad);
+  // Some in-app browsers ignore inputmode="none". On touch devices, use the built-in keypad only.
+  if (window.matchMedia('(pointer: coarse)').matches) $('#answer-input').readOnly = true;
   $('.class-score-card').classList.toggle('hidden', state.solo);
 }
 
@@ -307,7 +309,7 @@ async function flashAnswer(correct) {
   form.classList.add(correct ? 'flash-correct' : 'flash-wrong');
   await wait(250);
   form.classList.remove('flash-correct', 'flash-wrong');
-  input.readOnly = false;
+  input.readOnly = window.matchMedia('(pointer: coarse)').matches;
 }
 
 function handleNumberPad(event) {
