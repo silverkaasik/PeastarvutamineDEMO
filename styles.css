@@ -100,3 +100,333 @@ body {
     transition: none;
   }
 }
+
+/* Avalehe tegevusvalikud ja tasemekaardid on selged ka noorematele õpilastele. */
+#home-view {
+  width: min(100%, 860px);
+  margin-right: auto;
+  margin-left: auto;
+  padding: clamp(20px, 4vw, 36px);
+  background: linear-gradient(160deg, #fff 20%, #fffef9 100%);
+}
+
+#home-view .tabs {
+  gap: 8px;
+  padding: 7px;
+  border-radius: 18px;
+}
+
+#home-view .tab {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-weight: 700;
+}
+
+#home-view .tab:hover {
+  color: #2f7042;
+}
+
+#home-view .tab.active {
+  border-color: #e4ecdf;
+  box-shadow: 0 3px 10px rgba(39, 68, 43, 0.09);
+}
+
+.tab-icon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e5f4e3;
+  color: #2f8045;
+  font: 800 20px/1 Manrope, Arial, sans-serif;
+}
+
+.tab[data-tab="join"] .tab-icon {
+  background: #e3f2ff;
+  color: #287ba7;
+}
+
+.tab[data-tab="solo"] .tab-icon {
+  background: #fff0cf;
+  color: #ad6a15;
+  font-size: 17px;
+}
+
+#home-view .form-panel h2 {
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+}
+
+.level-grid {
+  gap: 13px;
+}
+
+.level-grid.three-levels .level-choice:last-child {
+  grid-column: 1 / -1;
+}
+
+.solo-practice-grid {
+  margin-top: 12px;
+}
+
+.practice-heading {
+  margin: 24px 0 6px;
+  color: #202820;
+  font: 700 1.3rem Manrope, Arial, sans-serif;
+}
+
+.practice-description {
+  margin-bottom: 10px;
+}
+
+.operation-heading,
+.range-heading {
+  margin: 20px 0 9px;
+  color: #263b2d;
+  font: 700 1.05rem Manrope, Arial, sans-serif;
+}
+
+.operation-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+
+.operation-choice {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  color: #354c39;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.operation-choice > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e7f4e3;
+  color: #2f8045;
+  font: 800 17px Manrope, Arial, sans-serif;
+}
+
+.operation-choice[data-operation="multiply"] > span {
+  background: #efe7ff;
+  color: #7049a7;
+}
+
+.operation-choice b {
+  font-size: 0.84rem;
+  line-height: 1.25;
+}
+
+.operation-choice:hover {
+  transform: translateY(-1px);
+  border-color: #9cbd98;
+}
+
+.operation-choice.selected {
+  border-color: #6f9e74;
+  background: #eff7ec;
+  box-shadow: inset 0 0 0 1px #6f9e74, 0 4px 11px rgba(45, 100, 54, 0.07);
+}
+
+.range-heading {
+  margin-top: 21px;
+}
+
+.range-help {
+  margin-bottom: 10px;
+}
+
+.solo-practice-grid legend {
+  margin-bottom: 10px;
+  color: #64746a;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.level-choice {
+  position: relative;
+  min-height: 91px;
+  gap: 12px;
+  padding: 17px;
+  border-width: 1.5px;
+  border-radius: 17px;
+  background: #fff;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.level-choice::before {
+  display: grid;
+  width: 58px;
+  height: 40px;
+  flex: 0 0 58px;
+  place-items: center;
+  border-radius: 13px;
+  background: #fff2c9;
+  color: #8a6413;
+  content: attr(data-range);
+  font: 800 11px Manrope, Arial, sans-serif;
+}
+
+.level-choice[data-level="3"]::before {
+  width: 78px;
+  flex-basis: 78px;
+  font-size: 10px;
+}
+
+.level-choice[data-level="2"]::before {
+  background: #e3f3ff;
+  color: #28749a;
+}
+
+.level-choice[data-level="3"]::before {
+  background: #ffe9dc;
+  color: #a64e2e;
+}
+
+.level-choice[data-level="4"]::before {
+  background: #efe7ff;
+  color: #7049a7;
+}
+
+.level-choice:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(45, 66, 48, 0.08);
+}
+
+.level-choice:has(input:checked) {
+  box-shadow: inset 0 0 0 1px #83aa83, 0 5px 13px rgba(45, 100, 54, 0.08);
+}
+
+.level-choice span {
+  gap: 5px;
+}
+
+.level-choice b {
+  color: #2b3f30;
+  font-size: 0.94rem;
+}
+
+.level-choice small {
+  font-size: 0.83rem;
+}
+
+#home-view .primary {
+  min-height: 58px;
+  margin-top: 8px;
+  border-radius: 16px;
+  font-size: 1.05rem;
+  box-shadow: 0 7px 15px rgba(47, 128, 69, 0.2);
+}
+
+#home-view .primary span {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  #home-view .tabs {
+    gap: 3px;
+    padding: 5px;
+  }
+
+  #home-view .tab {
+    min-height: 64px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 4px;
+    font-size: 0.74rem;
+  }
+
+  .tab-icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+
+  .level-grid {
+    gap: 9px;
+  }
+
+  .operation-picker {
+    gap: 7px;
+  }
+
+  .operation-choice {
+    min-height: 76px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .operation-choice b {
+    font-size: 0.72rem;
+  }
+
+  .practice-heading {
+    margin-top: 20px;
+  }
+
+  .level-choice {
+    min-height: 78px;
+    padding: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-choice {
+    transition: none;
+  }
+  .operation-choice {
+    transition: none;
+  }
+}
+
+/* Õrn täpimuster ja pehmed värvilaigud annavad lehele veidi mängulisema ilme. */
+:root {
+  --green: #2f8045;
+  --line: #dce8d8;
+  --pale: #eef7e7;
+}
+
+body {
+  background-color: #fffaf0;
+  background-image:
+    radial-gradient(circle, rgba(65, 126, 76, 0.12) 1.5px, transparent 1.9px),
+    radial-gradient(circle at 10% 12%, rgba(255, 202, 74, 0.34) 0 76px, transparent 78px),
+    radial-gradient(circle at 91% 15%, rgba(105, 181, 224, 0.27) 0 92px, transparent 94px),
+    radial-gradient(circle at 94% 84%, rgba(239, 133, 111, 0.23) 0 74px, transparent 76px),
+    radial-gradient(circle at 7% 84%, rgba(157, 132, 205, 0.18) 0 62px, transparent 64px);
+  background-size: 30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+
+.primary {
+  background: #2f8045;
+}
+
+.primary:hover {
+  background: #276d3b;
+}

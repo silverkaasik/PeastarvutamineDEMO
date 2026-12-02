@@ -3,8 +3,35 @@ const studentStyle = document.createElement('link');
 studentStyle.rel = 'stylesheet'; studentStyle.href = 'student-view.css';
 const studentStylesReady = new Promise(resolve => { studentStyle.onload = resolve; studentStyle.onerror = resolve; });
 document.head.append(studentStyle);
-const state = { room: '', teacherKey: '', playerId: '', playerKey: '', name: '', level: 1, poll: null, timer: null, isTeacher: false, solo: false, timed: false, endsAt: null, mode: 'timed', soloLevels: [1, 2, 3], currentStage: 1, stageCorrect: 0, score: 0, correct: 0, attempts: 0, answerBusy: false };
-const levelNames = { 1: 'Kuni 10', 2: 'Kuni 20', 3: 'Kümnetega', 4: 'Kuni 100' };
+const state = { room: '', teacherKey: '', playerId: '', playerKey: '', name: '', level: 1, operation: 'add', createOperation: 'add', soloOperation: 'add', poll: null, timer: null, isTeacher: false, solo: false, timed: false, endsAt: null, mode: 'timed', soloLevels: [1, 2, 3], currentStage: 1, stageCorrect: 0, score: 0, correct: 0, attempts: 0, answerBusy: false };
+const operationInfo = {
+  add: {
+    names: { 1: 'Kümne piires', 2: 'Kahekümne piires', 3: 'Kümnelised', 4: 'Sajapiires' },
+    heading: 'Vali arvupiirid',
+    help: 'Õpilastele tulevad küsimused sinu valitud arvupiiridest.',
+    levels: [
+      { id: 1, name: 'Kümne piires', shortName: 'Kümne piires', badge: '0–10' },
+      { id: 2, name: 'Kahekümne piires', shortName: 'Kahekümne piires', badge: '0–20' },
+      { id: 3, name: 'Kümnelised', shortName: 'Kümnelised', badge: '10, 20 …' },
+      { id: 4, name: 'Sajapiires', shortName: 'Sajapiires', badge: '0–100' }
+    ]
+  },
+  multiply: {
+    names: { 1: 'Kuni 5-ga korrutamine', 2: 'Täiskorrutustabel', 3: 'Täiskorrutustabel + jagamine' },
+    heading: 'Vali korrutamise raskus',
+    help: 'Raskus kasvab korrutustabeli kaupa; viimasel astmel lisandub jagamine.',
+    levels: [
+      { id: 1, name: 'Kuni 5-ga korrutamine', shortName: 'Kuni 5-ga', badge: '×1–5' },
+      { id: 2, name: 'Täiskorrutustabel', shortName: 'Korrutustabel', badge: '×1–10' },
+      { id: 3, name: 'Täiskorrutustabel + jagamine', shortName: 'Täistabel + jagamine', badge: '× ÷' }
+    ]
+  }
+};
+const levelName = (operation, level) => operationInfo[operation]?.names[level] || `Tase ${level}`;
+function levelOptionsMarkup(operation, inputName, selectedLevels) {
+  const info = operationInfo[operation];
+  return `<legend class="visually-hidden">${info.heading}</legend>${info.levels.map(level => `<label class="level-choice" data-level="${level.id}" data-range="${level.badge}"><input type="checkbox" name="${inputName}" value="${level.id}"${selectedLevels.includes(level.id) ? ' checked' : ''}><span><b>${level.name}</b></span></label>`).join('')}`;
+}
 
 // These fields are temporary session details; ask the browser not to remember them.
 $('#join-form').setAttribute('autocomplete', 'off');
@@ -15,9 +42,30 @@ $('#student-name').setAttribute('name', 'temporary-student-name');
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 // Add the solo option and a fixed 90-second option to a teacher-created lesson.
-document.querySelector('.tabs').insertAdjacentHTML('beforeend', '<button class="tab" data-tab="solo" type="button">Mängi üksi</button>');
+document.querySelector('.tabs').insertAdjacentHTML('beforeend', '<button class="tab" data-tab="solo" type="button"><span class="tab-icon" aria-hidden="true">★</span><span>Harjuta</span></button>');
 $('#create-form .primary').insertAdjacentHTML('beforebegin', '<label class="timed-choice"><input id="class-timed" type="checkbox"><span><b>90 sekundi ajavõistlus</b><small>Iga õpilane mängib enda 90 sekundit.</small></span></label>');
-$('#join-form').insertAdjacentHTML('afterend', `<form id="solo-form" class="form-panel hidden" autocomplete="off"><h2>Mängi omal käel</h2><p class="muted">Saad harjutada ka siis, kui õpetaja pole tundi loonud.</p><label for="solo-name">Sinu nimi või hüüdnimi</label><input id="solo-name" name="temporary-solo-name" maxlength="24" autocomplete="off" placeholder="Näiteks Mari" required><div class="solo-mode-grid"><button class="solo-mode selected" type="button" data-mode="timed"><b>Ajavõistlus</b><small>90 sekundit · tasemed avanevad mängides</small></button><button class="solo-mode" type="button" data-mode="practice"><b>Harjutamine</b><small>Vali tase · aega ei võeta</small></button></div><div id="solo-practice-options" class="hidden"><label for="solo-level">Harjutuse tase</label><select id="solo-level"><option value="1">1. tase — arvud kuni 10</option><option value="2">2. tase — arvud kuni 20</option><option value="3">3. tase — kümnetega sajani</option><option value="4">4. tase — arvud kuni 100</option></select></div><button class="primary" type="submit">Alusta üksinda <span>→</span></button></form>`);
+$('#join-form').insertAdjacentHTML('afterend', `<form id="solo-form" class="form-panel hidden" autocomplete="off"><h2>Mängi omal käel</h2><p class="muted">Saad harjutada ka siis, kui õpetaja pole tundi loonud.</p><label for="solo-name">Sinu nimi või hüüdnimi</label><input id="solo-name" name="temporary-solo-name" maxlength="24" autocomplete="off" placeholder="Näiteks Mari" required><h3 class="operation-heading">Mida soovid harjutada?</h3><div class="operation-picker" aria-label="Harjutuse tehete liik"><button class="operation-choice selected" type="button" data-operation-scope="solo" data-operation="add"><span aria-hidden="true">＋ −</span><b>Liitmine ja lahutamine</b></button><button class="operation-choice" type="button" data-operation-scope="solo" data-operation="multiply"><span aria-hidden="true">× ÷</span><b>Korrutamine ja jagamine</b></button></div><div class="solo-mode-grid"><button class="solo-mode selected" type="button" data-mode="timed"><b>Ajavõistlus</b><small>90 sekundit · raskused avanevad mängides</small></button><button class="solo-mode" type="button" data-mode="practice"><b>Harjutamine</b><small>Vali raskused · aega ei võeta</small></button></div><h3 class="practice-heading" id="solo-range-heading">Vali arvupiirid</h3><p class="muted practice-description" id="solo-level-description">Ajavõistluses avanevad märgitud arvupiirid järjest. Harjutamisel saad neid kõiki kohe proovida.</p><fieldset class="level-grid solo-practice-grid" id="solo-level-grid"></fieldset><button class="primary" type="submit">Alusta üksinda <span>→</span></button></form>`);
+
+function renderOperationChoices(scope, operation, selectedLevels) {
+  const info = operationInfo[operation];
+  const grid = scope === 'create' ? $('#create-level-grid') : $('#solo-level-grid');
+  const heading = scope === 'create' ? $('#create-range-heading') : $('#solo-range-heading');
+  const help = scope === 'create' ? $('#create-range-help') : $('#solo-level-description');
+  grid.innerHTML = levelOptionsMarkup(operation, scope === 'create' ? 'level' : 'solo-level', selectedLevels);
+  grid.classList.toggle('three-levels', info.levels.length === 3);
+  heading.textContent = info.heading;
+  if (scope === 'create') help.textContent = info.help;
+  else if (state.mode === 'practice') help.textContent = operation === 'add'
+    ? 'Harjuta valitud arvupiire juhuslikus järjekorras ja omas tempos.'
+    : 'Harjuta valitud korrutamise ja jagamise raskusi omas tempos.';
+  else help.textContent = operation === 'add'
+    ? 'Ajavõistluses avanevad valitud arvupiirid järjest.'
+    : 'Ajavõistluses avanevad valitud korrutamise raskused järjest.';
+  document.querySelectorAll(`.operation-choice[data-operation-scope="${scope}"]`).forEach(button => button.classList.toggle('selected', button.dataset.operation === operation));
+}
+
+renderOperationChoices('create', 'add', [1, 2]);
+renderOperationChoices('solo', 'add', [1, 2, 3]);
 
 async function api(url, options = {}) {
   const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -35,18 +83,28 @@ document.querySelectorAll('.tab').forEach(button => button.addEventListener('cli
   $('#solo-form').classList.toggle('hidden', button.dataset.tab !== 'solo');
   $('#notice').textContent = '';
 }));
+document.querySelectorAll('.operation-choice').forEach(button => button.addEventListener('click', () => {
+  const scope = button.dataset.operationScope;
+  const operation = button.dataset.operation;
+  const selectedLevels = scope === 'create' ? (operation === 'add' ? [1, 2] : [1, 2, 3]) : (operation === 'add' ? [1, 2, 3] : [1, 2, 3]);
+  if (scope === 'create') state.createOperation = operation;
+  else state.soloOperation = operation;
+  renderOperationChoices(scope, operation, selectedLevels);
+}));
+
 document.querySelectorAll('.solo-mode').forEach(button => button.addEventListener('click', () => {
   state.mode = button.dataset.mode;
   document.querySelectorAll('.solo-mode').forEach(option => option.classList.toggle('selected', option === button));
-  $('#solo-practice-options').classList.toggle('hidden', state.mode !== 'practice');
+  const selectedLevels = [...document.querySelectorAll('[name="solo-level"]:checked')].map(input => Number(input.value));
+  renderOperationChoices('solo', state.soloOperation, selectedLevels);
 }));
 
 $('#create-form').addEventListener('submit', async event => {
   event.preventDefault();
   try {
     const levels = [...document.querySelectorAll('[name="level"]:checked')].map(input => Number(input.value));
-    const data = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ levels, timed: $('#class-timed').checked }) });
-    state.room = data.room.code; state.teacherKey = data.teacherKey; state.isTeacher = true;
+    const data = await api('/api/rooms', { method: 'POST', body: JSON.stringify({ levels, operation: state.createOperation, timed: $('#class-timed').checked }) });
+    state.room = data.room.code; state.teacherKey = data.teacherKey; state.isTeacher = true; state.operation = data.room.operation;
     sessionStorage.setItem('teacher-session', JSON.stringify({ room: state.room, key: state.teacherKey }));
     $('#teacher-view .muted').textContent = data.room.timed
       ? 'Õpilased avavad selle rakenduse, valivad „Liitu tunniga” ja sisestavad koodi. Iga õpilase aeg algab tema liitumisel.'
@@ -62,13 +120,14 @@ $('#join-form').addEventListener('submit', async event => {
     const roomCode = $('#join-code').value.trim();
     const name = $('#student-name').value.trim();
     const data = await api(`/api/rooms/${roomCode}/join`, { method: 'POST', body: JSON.stringify({ name }) });
-    Object.assign(state, { room: roomCode, playerId: data.playerId, playerKey: data.playerKey, name, isTeacher: false, solo: false, timed: data.room.timed, endsAt: data.playerEndsAt, roomLevels: data.room.levels });
+    Object.assign(state, { room: roomCode, playerId: data.playerId, playerKey: data.playerKey, name, isTeacher: false, solo: false, operation: data.room.operation, timed: data.room.timed, endsAt: data.playerEndsAt, roomLevels: data.room.levels });
     await studentStylesReady;
     mountStudentView();
     document.body.classList.add('is-playing');
     $('#student-room-code').textContent = roomCode;
-    $('#room-badge-label').textContent = state.timed ? 'AEGA' : 'TUNNI KOOD';
-    $('#game-timer').classList.toggle('hidden', !state.timed);
+    $('#room-badge-label').textContent = 'TUNNI KOOD';
+    $('#student-room-code').parentElement.classList.remove('hidden');
+    $('#game-timer-wrap').classList.toggle('hidden', !state.timed);
     showView('student-view');
     renderRoom(data.room);
     await showQuestion();
@@ -86,14 +145,21 @@ $('#solo-form').addEventListener('submit', async event => {
   event.preventDefault();
   const name = $('#solo-name').value.trim();
   if (!name) return;
-  Object.assign(state, { solo: true, isTeacher: false, timed: state.mode === 'timed', name, room: '', playerId: '', playerKey: '', score: 0, correct: 0, attempts: 0, stageCorrect: 0, currentStage: 1, endsAt: state.mode === 'timed' ? Date.now() + 90000 : null });
-  state.soloLevels = state.mode === 'practice' ? [Number($('#solo-level').value)] : [1, 2, 3];
+  const selectedSoloLevels = [...document.querySelectorAll('[name="solo-level"]:checked')].map(input => Number(input.value));
+  if (selectedSoloLevels.length === 0) {
+    $('#notice').textContent = 'Vali vähemalt üks arvupiir.';
+    return;
+  }
+  $('#notice').textContent = '';
+  Object.assign(state, { solo: true, operation: state.soloOperation, isTeacher: false, timed: state.mode === 'timed', name, room: '', playerId: '', playerKey: '', score: 0, correct: 0, attempts: 0, stageCorrect: 0, currentStage: 1, endsAt: state.mode === 'timed' ? Date.now() + 90000 : null });
+  state.soloLevels = selectedSoloLevels;
   await studentStylesReady;
   mountStudentView();
   document.body.classList.add('is-playing');
   $('#student-room-code').textContent = 'ÜKSI';
-  $('#room-badge-label').textContent = state.timed ? 'AEGA' : 'MÄNG';
-  $('#game-timer').classList.toggle('hidden', !state.timed);
+  $('#room-badge-label').textContent = '';
+  $('#student-room-code').parentElement.classList.add('hidden');
+  $('#game-timer-wrap').classList.toggle('hidden', !state.timed);
   $('.class-score-card').classList.add('hidden');
   showView('student-view');
   renderSolo();
@@ -106,13 +172,13 @@ function mountStudentView() {
   $('#student-view').innerHTML = `
     <div class="game-topline">
       <button class="text-button" id="finish-game" type="button">← Lõpeta harjutamine</button>
-      <div class="room-badge"><span id="room-badge-label">TUNNI KOOD</span><strong id="student-room-code"></strong><strong id="game-timer" class="hidden"></strong></div>
+      <div class="room-badge"><span id="room-badge-label">TUNNI KOOD</span><strong id="student-room-code"></strong></div>
     </div>
     <div class="game-layout">
       <section class="question-area" aria-label="Arvutustehe">
-        <p class="question-label">ARVUTA PEAST</p>
+        <div class="question-timer hidden" id="game-timer-wrap"><span>AEGA</span><strong id="game-timer"></strong></div>
         <div class="equation" id="equation" aria-live="assertive">— <span>=</span></div>
-        <p class="feedback" id="feedback" aria-live="polite">Sisesta vastus või kasuta numbriklahve</p>
+        <p class="feedback hidden" id="feedback" aria-live="polite"></p>
         <form id="answer-form" class="answer-form">
           <label class="visually-hidden" for="answer-input">Sinu vastus</label>
           <input id="answer-input" type="number" inputmode="none" autocomplete="off" placeholder="?" required>
@@ -125,16 +191,16 @@ function mountStudentView() {
           <button type="button" data-action="delete" aria-label="Kustuta viimane number">⌫</button><button type="button" data-digit="0">0</button><button type="button" data-action="submit" aria-label="Kontrolli vastust">=</button>
         </div>
       </section>
-      <aside class="game-sidebar" aria-label="Tunni tasemed ja sinu tulemus">
+      <aside class="game-sidebar" aria-label="Tunni edenemine ja sinu tulemus">
         <section class="level-progress-card">
-          <div class="level-progress-head"><div class="level-title-block"><span class="level-progress-label">TUNNI TASED</span><strong id="stage-title">Valmistun…</strong><span class="level-progress-count" id="stage-count">1. tase</span></div><div class="score-highlight" aria-label="Sinu punktisumma"><span>PUNKTE</span><strong id="my-score">0</strong></div></div>
+          <div class="level-progress-head"><div class="level-title-block"><strong id="stage-title">Valmistun…</strong><span class="level-progress-count" id="stage-count">Kümne piires</span></div><div class="score-highlight" aria-label="Sinu punktisumma"><span>PUNKTE</span><strong id="my-score">0</strong></div></div>
           <div class="level-road">
-            <div class="level-step" data-tier="1"><span>1</span><small>Kuni 10</small></div><div class="level-connector"></div>
-            <div class="level-step" data-tier="2"><span>2</span><small>Kuni 20</small></div><div class="level-connector"></div>
-            <div class="level-step" data-tier="3"><span>3</span><small>Kümnetega</small></div><div class="level-connector"></div>
-            <div class="level-step" data-tier="4"><span>4</span><small>Kuni 100</small></div>
+            <div class="level-step" data-tier="1" aria-label="Kümne piires, lähtekoht"><span aria-hidden="true"></span><small>Kümne piires</small></div><div class="level-connector"></div>
+            <div class="level-step" data-tier="2" aria-label="Kahekümne piires, punktikordaja kaks"><span aria-hidden="true">×2</span><small>Kahekümne piires</small></div><div class="level-connector"></div>
+            <div class="level-step" data-tier="3" aria-label="Kümnelised, punktikordaja kolm"><span aria-hidden="true">×3</span><small>Kümnelised</small></div><div class="level-connector"></div>
+            <div class="level-step" data-tier="4" aria-label="Sajapiires, punktikordaja neli"><span aria-hidden="true">×4</span><small>Sajapiires</small></div>
           </div>
-          <p class="stage-progress" id="stage-progress">Tunnis valitud harjutustasemed</p>
+          <p class="stage-progress" id="stage-progress">Tunnis valitud arvupiirid</p>
         </section>
         <section class="score-panel" aria-label="Sinu tulemus">
           <div class="score-details"><div><span>ÕIGEID</span><strong id="my-correct">0</strong></div><div><span>TÄPSUS</span><strong id="accuracy-live">0%</strong></div><div><span>PROOVITUD</span><strong id="attempts">0</strong></div></div>
@@ -142,6 +208,7 @@ function mountStudentView() {
         <section class="class-score-card"><span>KLASSI EDETABEL</span><ol class="student-board" id="student-board"></ol></section>
       </aside>
     </div>`;
+  updateProgressLabels(state.operation);
   $('#finish-game').addEventListener('click', finishStudentGame);
   $('#answer-form').addEventListener('submit', submitAnswer);
   $('#number-pad').addEventListener('click', handleNumberPad);
@@ -169,9 +236,11 @@ function renderRoom(room) {
   if (state.isTeacher) {
     $('#player-count').textContent = `${room.players.length} õpilast`;
     $('#empty-results').classList.toggle('hidden', room.players.length > 0);
-    $('#results-body').innerHTML = sorted.map((player, index) => `<tr><td>${index + 1}.</td><td>${escapeHtml(player.name)}</td><td><b>${player.score}</b></td><td>${player.correct}</td><td>${player.finished ? 'Lõpetas' : `${player.currentLevel}. tase · ${player.correctInStage}/10`}</td></tr>`).join('');
+    $('#results-body').innerHTML = sorted.map((player, index) => `<tr><td>${index + 1}.</td><td>${escapeHtml(player.name)}</td><td><b>${player.score}</b></td><td>${player.correct}</td><td>${player.finished ? 'Lõpetas' : `${levelName(room.operation, player.currentLevel)} · ${player.correctInStage}/10`}</td></tr>`).join('');
     return;
   }
+  state.operation = room.operation;
+  updateProgressLabels(room.operation);
   const me = room.players.find(player => player.id === state.playerId);
   document.querySelectorAll('.level-step').forEach(step => {
     const level = Number(step.dataset.tier);
@@ -180,11 +249,12 @@ function renderRoom(room) {
     step.classList.toggle('complete', me && room.levels.includes(level) && level < me.currentLevel);
   });
   if (me) {
-    $('#stage-title').textContent = levelNames[me.currentLevel];
+    setLevelThermometer(me.currentLevel, me.correctInStage / 10, operationInfo[room.operation].levels.length);
+    $('#stage-title').textContent = levelName(room.operation, me.currentLevel);
     $('#stage-count').textContent = me.stageIndex < room.levels.length - 1 ? `${me.correctInStage} / 10` : 'AVATUD';
     $('#stage-progress').textContent = room.levels.indexOf(me.currentLevel) < room.levels.length - 1
-      ? '10 õiget vastust järgmise tasemeni'
-      : 'Selle tunni viimane valitud tase';
+      ? '10 õiget vastust järgmise raskuse avamiseks'
+      : 'Kõik valitud harjutused on avatud';
     $('#my-score').textContent = me.score;
     $('#my-correct').textContent = me.correct;
     $('#attempts').textContent = me.attempts;
@@ -193,37 +263,79 @@ function renderRoom(room) {
   $('#student-board').innerHTML = sorted.slice(0, 10).map(player => `<li>${escapeHtml(player.name)}${player.id === state.playerId ? ' (sina)' : ''}<span>${player.score} p</span></li>`).join('');
 }
 
+function setLevelThermometer(level, progressWithinLevel = 0, totalLevels = 4) {
+  const road = document.querySelector('.level-road');
+  if (!road) return;
+  const fraction = Math.max(0, Math.min(1, progressWithinLevel));
+  const fill = Math.max(0, Math.min(100, ((level - 1 + fraction) / Math.max(1, totalLevels - 1)) * 100));
+  road.style.setProperty('--level-fill', String(fill / 100));
+}
+
+function updateProgressLabels(operation) {
+  const levels = operationInfo[operation].levels;
+  document.querySelectorAll('.level-step').forEach(step => {
+    const tier = Number(step.dataset.tier);
+    const levelInfo = levels.find(item => item.id === tier);
+    step.classList.toggle('hidden', !levelInfo);
+    if (!levelInfo) return;
+    step.querySelector('small').textContent = levelInfo.shortName;
+    step.setAttribute('aria-label', `${levelInfo.name}${tier === 1 ? ', lähtekoht' : `, punktikordaja ${tier}`}`);
+    step.querySelector('span').textContent = tier === 1 ? '' : `×${tier}`;
+  });
+  document.querySelectorAll('.level-connector').forEach((connector, index) => {
+    connector.classList.toggle('hidden', index >= levels.length - 1);
+  });
+  document.querySelector('.level-road')?.setAttribute('aria-label', operation === 'add' ? 'Liitmise ja lahutamise edenemine' : 'Korrutamise ja jagamise edenemine');
+}
+
+function makeSoloQuestion(operation, level) {
+  const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  if (operation === 'multiply') {
+    if (level === 3 && Math.random() < 0.5) {
+      const divisor = randomInt(1, 10);
+      const quotient = randomInt(1, 10);
+      return { first: divisor * quotient, second: divisor, operator: '÷', answer: quotient };
+    }
+    const first = randomInt(1, level === 1 ? 5 : 10);
+    const second = randomInt(1, 10);
+    return { first, second, operator: '×', answer: first * second };
+  }
+
+  const step = level === 3 ? 10 : 1;
+  const max = level === 1 ? 10 : level === 2 ? 20 : 100;
+  let first = randomInt(0, max / step) * step;
+  let second = randomInt(0, max / step) * step;
+  if (Math.random() < 0.5) {
+    if (first + second > max) second = randomInt(0, (max - first) / step) * step;
+    return { first, second, operator: '+', answer: first + second };
+  }
+  if (second > first) [first, second] = [second, first];
+  return { first, second, operator: '−', answer: first - second };
+}
+
 async function showQuestion(nextQuestionRequest = null) {
   const input = $('#answer-input');
   input.value = '';
   if (state.solo) {
-    const level = state.mode === 'practice' ? state.soloLevels[0] : 1 + Math.floor(Math.random() * state.currentStage);
-    const max = level === 1 ? 10 : level === 2 ? 20 : 100;
-    const step = level === 3 ? 10 : 1;
-    let first = Math.floor(Math.random() * (max / step + 1)) * step;
-    let second = Math.floor(Math.random() * (max / step + 1)) * step;
-    let answer; let operator;
-    if (Math.random() < 0.5) {
-      operator = '+';
-      if (first + second > max) second = Math.floor(Math.random() * ((max - first) / step + 1)) * step;
-      answer = first + second;
-    } else {
-      operator = '−';
-      if (second > first) [first, second] = [second, first];
-      answer = first - second;
-    }
-    state.level = level; state.expectedAnswer = answer;
-    $('#equation').innerHTML = `${first} ${operator} ${second} <span>=</span>`;
-    $('#feedback').textContent = 'Sisesta vastus või kasuta numbriklahve';
-    $('#feedback').className = 'feedback';
-    $('#stage-title').textContent = state.mode === 'practice' ? levelNames[level] : `${state.currentStage}. tase`;
-    $('#stage-count').textContent = state.mode === 'practice' ? 'HARJUTUS' : `${state.stageCorrect} / 10`;
+    const availableSoloLevels = state.mode === 'practice' ? state.soloLevels : state.soloLevels.slice(0, state.currentStage);
+    const level = availableSoloLevels[Math.floor(Math.random() * availableSoloLevels.length)];
+    const question = makeSoloQuestion(state.operation, level);
+    state.level = level; state.expectedAnswer = question.answer;
+    $('#equation').innerHTML = `${question.first} ${question.operator} ${question.second} <span>=</span>`;
+    $('#feedback').textContent = '';
+    $('#feedback').className = 'feedback hidden';
+    const activeSoloLevel = state.mode === 'practice' ? level : state.soloLevels[Math.min(state.currentStage - 1, state.soloLevels.length - 1)];
+    $('#stage-title').textContent = levelName(state.operation, activeSoloLevel);
+    $('#stage-count').textContent = state.mode === 'practice' ? 'HARJUTUS' : state.currentStage < state.soloLevels.length ? `${state.stageCorrect} / 10` : 'AVATUD';
     document.querySelectorAll('.level-step').forEach(stepEl => {
       const stepLevel = Number(stepEl.dataset.tier);
-      stepEl.classList.toggle('available', state.mode === 'practice' ? stepLevel === level : stepLevel <= state.currentStage);
-      stepEl.classList.toggle('current', stepLevel === (state.mode === 'practice' ? level : state.currentStage));
+      stepEl.classList.toggle('available', state.mode === 'practice' ? state.soloLevels.includes(stepLevel) : state.soloLevels.slice(0, state.currentStage).includes(stepLevel));
+      stepEl.classList.toggle('current', stepLevel === activeSoloLevel);
     });
-    $('#stage-progress').textContent = state.mode === 'practice' ? 'Harjutad valitud tasemel omas tempos' : state.currentStage < 3 ? '10 õiget vastust järgmise tasemeni' : 'Kõik kolm taset on avatud';
+    $('#stage-progress').textContent = state.mode === 'practice'
+      ? 'Harjutad valitud tehteid omas tempos'
+      : state.currentStage < state.soloLevels.length ? '10 õiget vastust järgmise raskuse avamiseks' : 'Kõik valitud harjutused on avatud';
+    setLevelThermometer(activeSoloLevel, state.mode === 'practice' ? 0 : state.stageCorrect / 10, operationInfo[state.operation].levels.length);
     input.focus();
     return;
   }
@@ -236,11 +348,13 @@ async function showQuestion(nextQuestionRequest = null) {
     data = await api(`/api/rooms/${state.room}/question`, { method: 'POST', body: JSON.stringify({ playerId: state.playerId, playerKey: state.playerKey }) });
   }
   const q = data.question;
+  state.operation = q.operation || state.operation;
+  updateProgressLabels(state.operation);
   state.level = q.scoreLevel || q.level;
   $('#equation').innerHTML = `${q.first} ${q.operator} ${q.second} <span>=</span>`;
-  $('#feedback').textContent = 'Sisesta vastus või kasuta numbriklahve';
-  $('#feedback').className = 'feedback';
-  $('#stage-title').textContent = levelNames[state.level];
+  $('#feedback').textContent = '';
+  $('#feedback').className = 'feedback hidden';
+  $('#stage-title').textContent = levelName(state.operation, state.level);
   $('#stage-count').textContent = q.stageIndex < (state.roomLevels?.length || 1) - 1 ? `${q.correctInStage} / 10` : 'AVATUD';
   document.querySelectorAll('.level-step').forEach(step => step.classList.toggle('current', Number(step.dataset.tier) === state.level));
   input.focus();
@@ -256,11 +370,11 @@ function renderSolo() {
 function startTimer() {
   clearInterval(state.timer);
   const timer = $('#game-timer');
-  timer.classList.remove('hidden');
+  $('#game-timer-wrap').classList.remove('hidden');
   const update = () => {
     const left = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
     timer.textContent = `${left} sek`;
-    timer.classList.toggle('urgent', left <= 10);
+    $('#game-timer-wrap').classList.toggle('urgent', left <= 10);
     if (left <= 0) { clearInterval(state.timer); finishStudentGame(); }
   };
   update(); state.timer = setInterval(update, 200);
@@ -274,10 +388,10 @@ async function submitAnswer(event) {
   if (state.solo) {
     const right = Number(input.value) === state.expectedAnswer;
     state.attempts += 1;
-    const points = state.mode === 'timed' ? state.currentStage : state.level;
+    const points = state.mode === 'timed' ? state.soloLevels[Math.min(state.currentStage - 1, state.soloLevels.length - 1)] : state.level;
     if (right) {
       state.correct += 1; state.score += points;
-      if (state.mode === 'timed' && state.currentStage < 3) {
+      if (state.mode === 'timed' && state.currentStage < state.soloLevels.length) {
         state.stageCorrect += 1;
         if (state.stageCorrect >= 10) { state.currentStage += 1; state.stageCorrect = 0; }
       }
@@ -295,7 +409,10 @@ async function submitAnswer(event) {
     await flashAnswer(data.right);
     renderRoom(data.room);
     await showQuestion(nextQuestionRequest);
-  } catch (error) { $('#feedback').textContent = error.message; }
+  } catch (error) {
+    $('#feedback').textContent = error.message;
+    $('#feedback').className = 'feedback wrong';
+  }
   state.answerBusy = false;
 }
 

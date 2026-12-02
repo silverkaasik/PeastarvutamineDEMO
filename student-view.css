@@ -1,5 +1,5 @@
 /* The student screen reuses the established solo game layout. */
-.timed-choice{display:flex;align-items:center;gap:11px;margin:18px 0;padding:13px 15px;border:1px solid #dce7dc;border-radius:12px;background:#f5f9f3;cursor:pointer}.timed-choice input{width:18px;height:18px;accent-color:#4c805d}.timed-choice span{display:grid;gap:3px}.timed-choice b{font-size:12px;color:#354c39}.timed-choice small{font-size:10px;color:#758278}.solo-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.solo-mode{display:grid;gap:6px;padding:14px;border:1px solid #dce7dc;border-radius:12px;background:#fff;color:#354c39;text-align:left}.solo-mode.selected{border-color:#628b67;background:#f2f7f0;box-shadow:inset 0 0 0 1px #628b67}.solo-mode small{color:#758278;font-size:10px;line-height:1.4}#solo-level{width:100%;padding:12px;border:1px solid #d6e0d5;border-radius:10px;background:#fff;color:#354c39;font:inherit}.room-badge strong.urgent{background:#ffebe5;color:#ba4836}.solo-result-stats{margin:12px 0 22px;color:#758278;font-size:13px}.solo-result-stats b{color:#354c39}
+.timed-choice{display:flex;align-items:center;gap:11px;margin:18px 0;padding:13px 15px;border:1px solid #dce7dc;border-radius:12px;background:#f5f9f3;cursor:pointer}.timed-choice input{width:18px;height:18px;accent-color:#4c805d}.timed-choice span{display:grid;gap:3px}.timed-choice b{font-size:12px;color:#354c39}.timed-choice small{font-size:10px;color:#758278}.solo-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.solo-mode{display:grid;gap:6px;padding:14px;border:1px solid #dce7dc;border-radius:12px;background:#fff;color:#354c39;text-align:left}.solo-mode.selected{border-color:#628b67;background:#f2f7f0;box-shadow:inset 0 0 0 1px #628b67}.solo-mode small{color:#758278;font-size:10px;line-height:1.4}.room-badge strong.urgent{background:#ffebe5;color:#ba4836}.solo-result-stats{margin:12px 0 22px;color:#758278;font-size:13px}.solo-result-stats b{color:#354c39}
 .text-button{border:0;padding:7px 0;color:#798078;background:transparent;font:500 11px 'DM Sans',Arial,sans-serif}.text-button:hover{color:#42674a}
 body.is-playing .hero,body.is-playing footer{display:none}
 body.is-playing .shell{width:min(calc(100% - 40px),1080px);padding-top:22px}
@@ -8,7 +8,7 @@ body.is-playing #student-view{width:100%;min-height:0;padding:22px;border-radius
 .room-badge{display:flex;align-items:center;gap:8px;color:#8a9085;font-size:9px;letter-spacing:1px}.room-badge strong{padding:8px 11px;border-radius:99px;background:#edf5eb;color:#315d3d;font:700 14px Manrope,Arial,sans-serif;letter-spacing:.1em}
 .game-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:stretch}
 .question-area{display:flex;min-height:510px;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px;border:1px solid #e3ebe0;border-radius:18px;background:linear-gradient(145deg,#fbfdf9,#f2f7ef)}
-.question-label{margin:0;color:#92988d;font-size:9px;letter-spacing:1.5px;font-weight:700}.equation{margin:20px 0 8px;color:#293b2e;font:700 clamp(45px,7vw,66px)/1 Manrope,Arial,sans-serif;letter-spacing:-2.5px;font-variant-numeric:tabular-nums}.equation span{padding-left:4px;color:#a5afa1;font-weight:400}
+.equation{margin:20px 0 8px;color:#293b2e;font:700 clamp(45px,7vw,66px)/1 Manrope,Arial,sans-serif;letter-spacing:-2.5px;font-variant-numeric:tabular-nums}.equation span{padding-left:4px;color:#a5afa1;font-weight:400}
 .answer-form{display:flex;align-items:center;width:min(280px,100%);height:57px;overflow:hidden;border:1px solid #dfe4da;border-radius:13px;background:#fff;transition:border .15s,box-shadow .15s}.answer-form:focus-within{border-color:#7fa381;box-shadow:0 0 0 3px #7fa38120}.answer-form input{width:100%;min-width:0;border:0;outline:0;text-align:center;color:#29302a;font:600 23px Manrope,Arial,sans-serif}.answer-form input::-webkit-inner-spin-button{appearance:none}.submit-button{align-self:stretch;flex:0 0 50px;border:0;border-left:1px solid #e7e9e3;background:#f8faf6;color:#557c5d;font-size:20px}
 .answer-form.flash-correct{animation:answer-flash-green .25s ease-out}.answer-form.flash-wrong{animation:answer-flash-red .25s ease-out}.answer-form.flash-correct input{background:#d9f4dc}.answer-form.flash-wrong input{background:#ffe3da}
 @keyframes answer-flash-green{0%{border-color:#dfe4da;box-shadow:0 0 0 0 #28a74500}35%{border-color:#24a148;box-shadow:0 0 0 7px #24a14855}100%{border-color:#7fa381;box-shadow:0 0 0 3px #7fa38120}}
@@ -26,7 +26,7 @@ body.is-playing #student-view{width:100%;min-height:0;padding:22px;border-radius
 /* Mänguala jääb rahulikuks, kuid veidi rõõmsamaks */
 body.is-playing .question-area {
   border-color: #dce8d8;
-  background: linear-gradient(145deg, #fbfdf8, #eef7eb);
+  background: linear-gradient(145deg, #fbfdf8, #eaf4e7);
 }
 
 body.is-playing .equation {
@@ -63,12 +63,7 @@ body.is-playing .number-pad button[data-action="submit"] {
 }
 
 /* Mänguekraanil on värvid pehmed ja klahvid selgelt vajutatavad. */
-body.is-playing .question-label {
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: #edf5eb;
-  color: #638569;
-}
+
 
 body.is-playing .level-progress-card,
 body.is-playing .score-panel {
@@ -85,6 +80,124 @@ body.is-playing .level-step.complete span {
 body.is-playing .number-pad button {
   min-height: 52px;
   box-shadow: 0 3px 7px rgba(45, 66, 48, 0.07);
+}
+
+/* Värvilised, pehmete nurkadega klahvid teevad numbriklahvistiku lapsesõbralikumaks. */
+body.is-playing .number-pad button[data-digit] {
+  border: 2px solid #fff;
+  border-radius: 17px;
+  color: #284534;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(53, 79, 58, 0.12), 0 7px 13px rgba(45, 66, 48, 0.07);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+body.is-playing .number-pad button[data-digit="1"],
+body.is-playing .number-pad button[data-digit="2"],
+body.is-playing .number-pad button[data-digit="3"] {
+  background: #fff2c9;
+}
+
+body.is-playing .number-pad button[data-digit="4"],
+body.is-playing .number-pad button[data-digit="5"],
+body.is-playing .number-pad button[data-digit="6"] {
+  background: #e4f5ff;
+}
+
+body.is-playing .number-pad button[data-digit="7"],
+body.is-playing .number-pad button[data-digit="8"],
+body.is-playing .number-pad button[data-digit="9"] {
+  background: #f2eaff;
+}
+
+body.is-playing .number-pad button[data-digit="0"] {
+  background: #e4f6e5;
+}
+
+body.is-playing .number-pad button[data-digit]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 rgba(53, 79, 58, 0.12), 0 10px 16px rgba(45, 66, 48, 0.1);
+}
+
+body.is-playing .number-pad button[data-action="delete"] {
+  border: 2px solid #fff;
+  border-radius: 17px;
+  background: #ffe8df;
+  color: #a9432e;
+  font-size: 21px;
+  box-shadow: 0 4px 0 rgba(121, 65, 48, 0.12), 0 7px 13px rgba(45, 66, 48, 0.06);
+}
+
+body.is-playing .number-pad button[data-action="submit"] {
+  border: 2px solid #fff;
+  border-radius: 17px;
+  background: #32834a;
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 4px 0 #24683a, 0 8px 14px rgba(45, 111, 62, 0.2);
+}
+
+body.is-playing .number-pad button:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 1px 0 rgba(53, 79, 58, 0.12);
+}
+
+body.is-playing .number-pad button:focus-visible {
+  outline: 3px solid #f1a832;
+  outline-offset: 2px;
+}
+
+/* Ajariba on nüüd tehte kohal, kus õpilane niigi pilku hoiab. */
+body.is-playing .question-area {
+  position: relative;
+}
+
+body.is-playing .question-timer {
+  position: relative;
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  margin: 0 auto 7px;
+  padding: 8px 15px;
+  border: 2px solid #d5ebd2;
+  border-radius: 999px;
+  background: #eaf7e7;
+  color: #39754a;
+  box-shadow: 0 3px 0 rgba(53, 105, 61, 0.1);
+}
+
+body.is-playing .question-timer span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+body.is-playing .question-timer strong {
+  font: 800 21px/1 Manrope, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+body.is-playing .question-timer.urgent {
+  border-color: #ffc9b8;
+  background: #fff0e9;
+  color: #bd4934;
+  animation: timer-nudge 700ms ease-in-out infinite alternate;
+}
+
+@keyframes timer-nudge {
+  to { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .number-pad button[data-digit] {
+    transition: none;
+  }
+  body.is-playing .question-timer.urgent {
+    animation: none;
+  }
 }
 
 body.is-playing .number-pad button[data-action="submit"] {
@@ -164,9 +277,9 @@ body.is-playing .score-highlight {
   justify-items: center;
   gap: 2px;
   padding: 8px 11px;
-  border: 1px solid #d6e7d2;
+  border: 1px solid #cce3c7;
   border-radius: 14px;
-  background: #eaf4e7;
+  background: #e4f2df;
 }
 
 body.is-playing .score-highlight span {
@@ -177,7 +290,7 @@ body.is-playing .score-highlight span {
 }
 
 body.is-playing .score-highlight strong {
-  color: #315f3d;
+  color: #285d38;
   font: 800 clamp(30px, 4vw, 42px)/1 Manrope, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -205,5 +318,205 @@ body.is-playing .score-details {
 
   body.is-playing .score-details {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Igal tasemel on oma vaoshoitud aktsentvärv. */
+body.is-playing .level-step[data-tier="1"].current span,
+body.is-playing .level-step[data-tier="1"].complete span {
+  border-color: #2f8045;
+  background: #2f8045;
+}
+
+body.is-playing .level-step[data-tier="1"].current small,
+body.is-playing .level-step[data-tier="1"].complete small {
+  color: #2f8045;
+}
+
+body.is-playing .level-step[data-tier="2"].current span,
+body.is-playing .level-step[data-tier="2"].complete span {
+  border-color: #287ba7;
+  background: #287ba7;
+}
+
+body.is-playing .level-step[data-tier="2"].current small,
+body.is-playing .level-step[data-tier="2"].complete small {
+  color: #287ba7;
+}
+
+body.is-playing .level-step[data-tier="3"].current span,
+body.is-playing .level-step[data-tier="3"].complete span {
+  border-color: #b65c10;
+  background: #b65c10;
+}
+
+body.is-playing .level-step[data-tier="3"].current small,
+body.is-playing .level-step[data-tier="3"].complete small {
+  color: #a6530e;
+}
+
+body.is-playing .level-step[data-tier="4"].current span,
+body.is-playing .level-step[data-tier="4"].complete span {
+  border-color: #7049a7;
+  background: #7049a7;
+}
+
+body.is-playing .level-step[data-tier="4"].current small,
+body.is-playing .level-step[data-tier="4"].complete small {
+  color: #7049a7;
+}
+
+body.is-playing .number-pad button[data-action="submit"] {
+  border-color: #2f8045;
+  background: #2f8045;
+}
+
+body.is-playing .equation {
+  margin-top: 8px;
+}
+
+body.is-playing .text-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 8px 13px;
+  border: 1px solid #d6e4d4;
+  border-radius: 12px;
+  background: #fff;
+  color: #477451;
+  box-shadow: 0 2px 7px rgba(45, 66, 48, 0.07);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+body.is-playing .text-button:hover {
+  border-color: #9cbd98;
+  background: #f0f7ee;
+  color: #315f3d;
+}
+
+body.is-playing .text-button:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .text-button {
+    transition: none;
+  }
+}
+
+/* Vertikaalne edenemistoru täitub tasemete kaupa nagu termomeeter. */
+body.is-playing .level-road {
+  --level-fill: 0;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column-reverse;
+}
+
+body.is-playing .level-road::before,
+body.is-playing .level-road::after {
+  position: absolute;
+  z-index: -1;
+  top: 14px;
+  bottom: 14px;
+  left: 12px;
+  width: 4px;
+  border-radius: 99px;
+  content: '';
+}
+
+body.is-playing .level-road::before {
+  background: #e2e9df;
+}
+
+body.is-playing .level-road::after {
+  background: linear-gradient(to top, #42a85d, #80ce70);
+  transform: scaleY(var(--level-fill));
+  transform-origin: bottom;
+  transition: transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+body.is-playing .level-connector {
+  background: transparent;
+}
+
+body.is-playing .level-step {
+  position: relative;
+  z-index: 1;
+}
+
+body.is-playing .level-step span {
+  width: 31px;
+  height: 31px;
+  flex-basis: 31px;
+  border-width: 2px;
+  font-size: 9px;
+}
+
+body.is-playing .level-step[data-tier="1"] span,
+body.is-playing .level-step[data-tier="1"].current span,
+body.is-playing .level-step[data-tier="1"].complete span {
+  width: 13px;
+  height: 13px;
+  flex-basis: 13px;
+  margin-left: 9px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.is-playing .level-step[data-tier="1"] span::after {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #43a15a;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+}
+
+body.is-playing .level-step[data-tier="1"].current span::after,
+body.is-playing .level-step[data-tier="1"].complete span::after {
+  background: #43a15a;
+}
+
+body.is-playing .level-step[data-tier="2"] span,
+body.is-playing .level-step[data-tier="3"] span,
+body.is-playing .level-step[data-tier="4"] span {
+  white-space: nowrap;
+  font-size: 9px;
+  letter-spacing: -0.5px;
+}
+
+body.is-playing .level-connector {
+  width: 13px;
+  height: 13px;
+  margin-left: 9px;
+}
+
+@media (max-width: 420px) {
+  body.is-playing .level-road {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  body.is-playing .level-step {
+    display: flex;
+    justify-items: initial;
+    gap: 8px;
+  }
+  body.is-playing .level-step small {
+    font-size: 8px;
+  }
+  body.is-playing .level-connector {
+    width: 13px;
+    height: 13px;
+    margin: 0 0 0 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .level-road::after {
+    transition: none;
   }
 }
