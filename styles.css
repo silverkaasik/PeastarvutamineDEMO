@@ -497,3 +497,45 @@ body {
 .primary:hover {
   background: #276d3b;
 }
+
+.results-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.export-button.secondary {
+  width: auto;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: .84rem;
+  white-space: nowrap;
+}
+
+.export-button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.accuracy-value {
+  color: #356b45;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .results-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .results-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .export-button.secondary {
+    padding: 9px 10px;
+    font-size: .75rem;
+  }
+}

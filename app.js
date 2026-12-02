@@ -271,9 +271,15 @@ function startPolling() {
 function renderRoom(room) {
   const sorted = [...room.players].sort((a, b) => b.score - a.score || b.correct - a.correct || a.name.localeCompare(b.name, 'et'));
   if (state.isTeacher) {
+    state.latestRoom = room;
     $('#player-count').textContent = `${room.players.length} õpilast`;
     $('#empty-results').classList.toggle('hidden', room.players.length > 0);
-    $('#results-body').innerHTML = sorted.map((player, index) => `<tr><td>${index + 1}.</td><td>${escapeHtml(player.name)}</td><td><b>${player.score}</b></td><td>${player.correct}</td><td>${player.finished ? 'Lõpetas' : `${levelName(room.operation, player.currentLevel)} · ${player.correctInStage}/10`}</td></tr>`).join('');
+    $('#export-results').disabled = room.players.length === 0;
+    $('#results-body').innerHTML = sorted.map((player, index) => {
+      const accuracy = player.attempts ? Math.round(player.correct / player.attempts * 100) : 0;
+      const status = player.finished ? 'Lõpetas' : `${levelName(room.operation, player.currentLevel)} · ${player.correctInStage}/10`;
+      return `<tr><td>${index + 1}.</td><td>${escapeHtml(player.name)}</td><td><b>${player.score}</b></td><td>${player.correct}</td><td>${player.attempts}</td><td><strong class="accuracy-value">${accuracy}%</strong></td><td>${status}</td></tr>`;
+    }).join('');
     return;
   }
   state.operation = room.operation;
@@ -531,6 +537,40 @@ $('#close-room').addEventListener('click', async () => {
     await api(`/api/rooms/${state.room}/close`, { method: 'POST', body: JSON.stringify({ teacherKey: state.teacherKey }) });
     clearInterval(state.poll); sessionStorage.removeItem('teacher-session'); $('#resume-session').classList.add('hidden'); state.isTeacher = false; state.room = ''; alert('Tund lõpetati ja tulemused kustutati.'); showView('home-view');
   } catch (error) { $('#notice').textContent = error.message; }
+});
+
+$('#export-results').addEventListener('click', () => {
+  const room = state.latestRoom;
+  if (!room?.players.length) return;
+  const sorted = [...room.players].sort((a, b) => b.score - a.score || b.correct - a.correct || a.name.localeCompare(b.name, 'et'));
+  const csvCell = value => {
+    const text = String(value ?? '');
+    const safeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+    return `"${safeText.replace(/"/g, '""')}"`;
+  };
+  const rows = [
+    ['Õpilase nimi', 'Punkte', 'Õigeid vastuseid', 'Proovitud tehteid', 'Õigete vastuste %', 'Hinne'],
+    ...sorted.map(player => [
+      player.name,
+      player.score,
+      player.correct,
+      player.attempts,
+      `${player.attempts ? Math.round(player.correct / player.attempts * 100) : 0}%`,
+      ''
+    ])
+  ];
+  const csv = `\uFEFF${rows.map(row => row.map(csvCell).join(';')).join('\r\n')}`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  link.href = url;
+  link.download = `peastarvutamise-tulemused-${room.code}-${date}.csv`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 (async () => {
