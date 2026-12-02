@@ -404,6 +404,73 @@ body {
   }
 }
 
+/* Lihtne tekstlogo, mis viib rakenduse avalehele. */
+.hero {
+  margin-bottom: 22px;
+}
+
+.brand-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: #315d3d;
+  font: 800 1.15rem Manrope, Arial, sans-serif;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  transition: color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.brand-home:hover {
+  background: #eaf4e7;
+  color: #246a39;
+  transform: translateY(-1px);
+}
+
+.brand-home:active {
+  transform: scale(0.98);
+}
+
+.resume-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 13px 15px;
+  border: 1px solid #dce8da;
+  border-radius: 14px;
+  background: #f0f7ed;
+  color: #405d45;
+  font-size: 0.9rem;
+}
+
+.resume-session strong {
+  color: #2f7042;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.resume-session .secondary {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .resume-session {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-home {
+    transition: none;
+  }
+}
+
 /* Õrn täpimuster ja pehmed värvilaigud annavad lehele veidi mängulisema ilme. */
 :root {
   --green: #2f8045;

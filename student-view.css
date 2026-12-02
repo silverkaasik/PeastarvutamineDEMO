@@ -371,6 +371,239 @@ body.is-playing .number-pad button[data-action="submit"] {
   background: #2f8045;
 }
 
+/* Väike jänes liigub tehte kohal mööda õige vastuse rada. */
+body.is-playing .rabbit-progress {
+  --rabbit-progress: 0%;
+  align-self: stretch;
+  width: min(560px, 100%);
+  margin: 0 auto 8px;
+  padding: 3px 12px 0;
+  border-radius: 16px;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+body.is-playing .rabbit-lane {
+  position: relative;
+  height: 48px;
+  margin: 0 15px;
+}
+
+body.is-playing .rabbit-track-line,
+body.is-playing .rabbit-track-fill {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  height: 7px;
+  border-radius: 99px;
+}
+
+body.is-playing .rabbit-track-line {
+  right: 0;
+  background: #dce9d8;
+}
+
+body.is-playing .rabbit-track-fill {
+  width: var(--rabbit-progress);
+  background: linear-gradient(90deg, #f3cb69, #79bd70);
+  transition: width 380ms cubic-bezier(.2,.8,.25,1);
+}
+
+body.is-playing .rabbit-runner {
+  position: absolute;
+  z-index: 2;
+  top: 25px;
+  left: var(--rabbit-progress);
+  display: grid;
+  width: 48px;
+  height: 46px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  transition: left 380ms cubic-bezier(.2,.8,.25,1);
+}
+
+body.is-playing .rabbit-character {
+  display: block;
+  width: 44px;
+  height: 42px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px rgba(67, 74, 48, .13));
+}
+
+body.is-playing .rabbit-runner.hop .rabbit-character {
+  animation: rabbit-hop 360ms cubic-bezier(.2,.8,.25,1);
+}
+
+body.is-playing .rabbit-finish {
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  right: -17px;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff0bf;
+  color: #b47713;
+  font-size: 13px;
+  box-shadow: 0 2px 5px rgba(90, 75, 37, .1);
+}
+
+body.is-playing .rabbit-progress-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #80907d;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+body.is-playing .rabbit-progress-caption strong {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #edf5e9;
+  color: #4c7953;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+body.is-playing .rabbit-progress.level-arrival {
+  background: #fff7dd;
+  box-shadow: 0 0 0 3px #f4d781;
+}
+
+body.is-playing .rabbit-progress.level-arrival .rabbit-character {
+  animation: rabbit-celebrate 780ms cubic-bezier(.2,.8,.25,1);
+}
+
+@keyframes rabbit-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-13px) rotate(-8deg); }
+  72% { transform: translateY(-3px) rotate(5deg); }
+}
+
+@keyframes rabbit-celebrate {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  35% { transform: translateY(-17px) rotate(-12deg) scale(1.12); }
+  65% { transform: translateY(-5px) rotate(9deg) scale(1.05); }
+}
+
+@media (max-width: 420px) {
+  body.is-playing .rabbit-progress { padding-right: 9px; padding-left: 9px; }
+  body.is-playing .rabbit-lane { margin-right: 13px; margin-left: 13px; }
+  body.is-playing .rabbit-character { width: 40px; height: 39px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .rabbit-track-fill,
+  body.is-playing .rabbit-runner { transition: none; }
+  body.is-playing .rabbit-runner.hop .rabbit-character,
+  body.is-playing .rabbit-progress.level-arrival .rabbit-character { animation: none; }
+}
+
+/* Stopper näitab allesjäänud aega kahaneva ringina. */
+body.is-playing .question-timer {
+  position: relative;
+  display: grid;
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  place-items: center;
+  margin: 3px auto 7px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f8ed;
+  color: #39754a;
+  box-shadow: none;
+}
+
+body.is-playing .question-timer::before {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 17px;
+  height: 8px;
+  border: 2px solid #d5e8d0;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: #eaf5e6;
+  content: '';
+  transform: translateX(-50%);
+}
+
+body.is-playing .timer-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+body.is-playing .timer-ring-track,
+body.is-playing .timer-ring-progress {
+  fill: none;
+  stroke-width: 6;
+}
+
+body.is-playing .timer-ring-track { stroke: #d8ead3; }
+
+body.is-playing .timer-ring-progress {
+  stroke: #4a9a58;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 220ms linear, stroke 180ms ease;
+}
+
+body.is-playing .timer-face {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding-top: 2px;
+}
+
+body.is-playing .question-timer span {
+  color: #66876a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+body.is-playing .question-timer strong {
+  color: #326d42;
+  font: 800 17px/1.1 Manrope, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body.is-playing .question-timer.urgent {
+  border: 0;
+  background: #fff0e9;
+  color: #bd4934;
+  animation: timer-nudge 700ms ease-in-out infinite alternate;
+}
+
+body.is-playing .question-timer.urgent::before {
+  border-color: #ffc9b8;
+  background: #fff0e9;
+}
+
+body.is-playing .question-timer.urgent .timer-ring-track { stroke: #f2d5cb; }
+body.is-playing .question-timer.urgent .timer-ring-progress { stroke: #df6349; }
+body.is-playing .question-timer.urgent span,
+body.is-playing .question-timer.urgent strong { color: #bd4934; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-playing .timer-ring-progress { transition: none; }
+  body.is-playing .question-timer.urgent { animation: none; }
+}
+
 body.is-playing .equation {
   margin-top: 8px;
 }
