@@ -3,6 +3,7 @@ const studentStyle = document.createElement('link');
 studentStyle.rel = 'stylesheet'; studentStyle.href = 'student-view.css';
 const studentStylesReady = new Promise(resolve => { studentStyle.onload = resolve; studentStyle.onerror = resolve; });
 document.head.append(studentStyle);
+const GAME_DURATION_MS = 90_000;
 const state = { room: '', teacherKey: '', playerId: '', playerKey: '', name: '', level: 1, operation: 'add', createOperation: 'add', soloOperation: 'add', poll: null, timer: null, isTeacher: false, solo: false, timed: false, endsAt: null, mode: 'timed', soloLevels: [1, 2, 3], currentStage: 1, stageCorrect: 0, score: 0, correct: 0, attempts: 0, answerBusy: false };
 const operationInfo = {
   add: {
@@ -133,7 +134,7 @@ $('#create-form').addEventListener('submit', async event => {
     state.room = data.room.code; state.teacherKey = data.teacherKey; state.isTeacher = true; state.operation = data.room.operation;
     sessionStorage.setItem('teacher-session', JSON.stringify({ room: state.room, key: state.teacherKey }));
     $('#teacher-view .muted').textContent = data.room.timed
-      ? 'Õpilased avavad selle rakenduse, valivad „Liitu tunniga” ja sisestavad koodi. Iga õpilase aeg algab tema liitumisel.'
+      ? 'Õpilased avavad selle rakenduse, valivad „Liitu tunniga” ja sisestavad koodi. Iga õpilase aeg algab esimese vastuse esitamisel.'
       : 'Õpilased avavad selle rakenduse, valivad „Liitu tunniga” ja sisestavad koodi.';
     $('#room-code').textContent = state.room; showView('teacher-view'); renderRoom(data.room); startPolling();
   } catch (error) { $('#notice').textContent = error.message; }
@@ -154,10 +155,10 @@ $('#join-form').addEventListener('submit', async event => {
     $('#room-badge-label').textContent = 'TUNNI KOOD';
     $('#student-room-code').parentElement.classList.remove('hidden');
     $('#game-timer-wrap').classList.toggle('hidden', !state.timed);
+    if (state.timed) prepareTimer();
     showView('student-view');
     renderRoom(data.room);
     await showQuestion();
-    if (state.timed) startTimer();
     startPolling();
   } catch (error) {
     if (!$('#student-view').classList.contains('hidden')) {
@@ -177,7 +178,7 @@ $('#solo-form').addEventListener('submit', async event => {
     return;
   }
   $('#notice').textContent = '';
-  Object.assign(state, { solo: true, finished: false, operation: state.soloOperation, isTeacher: false, timed: state.mode === 'timed', name, room: '', playerId: '', playerKey: '', score: 0, correct: 0, attempts: 0, stageCorrect: 0, currentStage: 1, endsAt: state.mode === 'timed' ? Date.now() + 90000 : null });
+  Object.assign(state, { solo: true, finished: false, operation: state.soloOperation, isTeacher: false, timed: state.mode === 'timed', name, room: '', playerId: '', playerKey: '', score: 0, correct: 0, attempts: 0, stageCorrect: 0, currentStage: 1, endsAt: null });
   state.soloLevels = selectedSoloLevels;
   await studentStylesReady;
   mountStudentView();
@@ -186,11 +187,11 @@ $('#solo-form').addEventListener('submit', async event => {
   $('#room-badge-label').textContent = '';
   $('#student-room-code').parentElement.classList.add('hidden');
   $('#game-timer-wrap').classList.toggle('hidden', !state.timed);
+  if (state.timed) prepareTimer();
   $('.class-score-card').classList.add('hidden');
   showView('student-view');
   renderSolo();
   showQuestion();
-  if (state.timed) startTimer();
 });
 
 function mountStudentView() {
@@ -455,11 +456,21 @@ function startTimer() {
   update(); state.timer = setInterval(update, 200);
 }
 
+function prepareTimer() {
+  $('#game-timer').textContent = '90 sek';
+  $('#timer-ring-progress').style.strokeDashoffset = '0';
+  $('#game-timer-wrap').classList.remove('urgent');
+}
+
 async function submitAnswer(event) {
   event.preventDefault();
   const input = $('#answer-input');
   if (!input.value.trim() || state.answerBusy) return;
   state.answerBusy = true;
+  if (state.timed && !state.endsAt) {
+    state.endsAt = Date.now() + GAME_DURATION_MS;
+    startTimer();
+  }
   if (state.solo) {
     const right = Number(input.value) === state.expectedAnswer;
     state.attempts += 1;
@@ -481,6 +492,7 @@ async function submitAnswer(event) {
     const data = await api(`/api/rooms/${state.room}/answer`, { method: 'POST', body: JSON.stringify({ playerId: state.playerId, playerKey: state.playerKey, answer: Number(input.value) }) });
     const nextQuestionRequest = api(`/api/rooms/${state.room}/question`, { method: 'POST', body: JSON.stringify({ playerId: state.playerId, playerKey: state.playerKey }) })
       .then(data => ({ data }), error => ({ error }));
+    if (data.playerEndsAt) state.endsAt = data.playerEndsAt;
     await flashAnswer(data.right);
     renderRoom(data.room);
     await showQuestion(nextQuestionRequest);

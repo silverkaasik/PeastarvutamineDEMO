@@ -166,7 +166,7 @@ async function route(request, response, url) {
       if (!name) return send(response, 400, { error: 'Kirjuta nimi või hüüdnimi.' });
       const id = crypto.randomBytes(12).toString('hex');
       const playerKey = crypto.randomBytes(24).toString('hex');
-      const playerEndsAt = room.timed ? Date.now() + 90000 : null;
+      const playerEndsAt = null;
       room.players.set(id, {
         id, playerKey, name, score: 0, correct: 0, attempts: 0,
         finished: false, question: null, lastPrompt: null,
@@ -238,6 +238,9 @@ async function route(request, response, url) {
         return send(response, 400, { error: 'Vastus või küsimus puudub.' });
       }
 
+      // Start each player's 90-second run only when they submit their first answer.
+      if (room.timed && !player.endsAt) player.endsAt = Date.now() + 90000;
+
       const right = answer === player.question.answer;
       player.attempts += 1;
       if (right) {
@@ -252,7 +255,7 @@ async function route(request, response, url) {
         }
       }
       player.question = null;
-      return send(response, 200, { right, room: roomView(room) });
+      return send(response, 200, { right, playerEndsAt: player.endsAt, room: roomView(room) });
     }
 
     return send(response, 404, { error: 'Toimingut ei leitud.' });
