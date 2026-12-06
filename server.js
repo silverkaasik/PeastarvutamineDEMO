@@ -44,12 +44,15 @@ function safeEqual(first, second) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function roomView(room) {
+function roomView(room, includeWrongAnswers = false) {
   return {
     code: room.code,
     operation: room.operation,
     levels: room.levels,
     timed: room.timed,
+    durationSeconds: room.durationSeconds,
+    numberLine: room.numberLine,
+    multiplicationTable: room.multiplicationTable,
     players: [...room.players.values()].map(player => ({
       id: player.id,
       name: player.name,
@@ -59,7 +62,8 @@ function roomView(room) {
       finished: player.finished,
       currentLevel: room.levels[Math.min(player.stageIndex, room.levels.length - 1)],
       correctInStage: player.correctInStage,
-      stageIndex: player.stageIndex
+      stageIndex: player.stageIndex,
+      ...(includeWrongAnswers ? { wrongAnswers: player.wrongAnswers } : {})
     }))
   };
 }
@@ -118,7 +122,7 @@ async function route(request, response, url) {
     response.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
+      'Access-Control-Allow-Headers': 'Content-Type, X-Teacher-Key'
     });
     return response.end();
   }
@@ -132,6 +136,10 @@ async function route(request, response, url) {
         .map(Number)
         .filter(level => Number.isInteger(level) && level >= 1 && level <= maxLevel))].sort((a, b) => a - b);
       if (!levels.length) return send(response, 400, { error: 'Vali vähemalt üks harjutus.' });
+      const requestedDuration = Number(body.durationSeconds);
+      const durationSeconds = body.timed === true && Number.isInteger(requestedDuration)
+        ? Math.max(60, Math.min(600, requestedDuration))
+        : body.timed === true ? 300 : 0;
 
       let code;
       do { code = String(crypto.randomInt(100000, 1000000)); }
@@ -144,6 +152,9 @@ async function route(request, response, url) {
         operation,
         levels,
         timed: body.timed === true,
+        durationSeconds,
+        numberLine: body.numberLine === true && operation === 'add' && levels.some(level => level <= 2),
+        multiplicationTable: body.multiplicationTable === true && operation === 'multiply',
         expiresAt: Date.now() + MAX_AGE,
         players: new Map()
       };
@@ -151,12 +162,18 @@ async function route(request, response, url) {
       return send(response, 201, { room: roomView(room), teacherKey });
     }
 
-    const match = url.match(/^\/api\/rooms\/([0-9]{6})(?:\/(join|question|answer|finish|close))?$/);
+    const match = url.match(/^\/api\/rooms\/([0-9]{6})(?:\/(join|question|answer|finish|close|results))?$/);
     if (!match) return send(response, 404, { error: 'Aadressi ei leitud.' });
 
     const [, code, action] = match;
     const room = findRoom(code);
     if (!room) return send(response, 404, { error: 'Tund on lõppenud või seda ei leitud.' });
+    if (request.method === 'GET' && action === 'results') {
+      if (!safeEqual(request.headers['x-teacher-key'], room.teacherKey)) {
+        return send(response, 403, { error: 'Tulemuste vaatamiseks puudub õpetaja ligipääs.' });
+      }
+      return send(response, 200, { room: roomView(room, true), expiresAt: room.expiresAt });
+    }
     if (request.method === 'GET' && !action) return send(response, 200, { room: roomView(room), expiresAt: room.expiresAt });
     if (request.method !== 'POST') return send(response, 405, { error: 'Meetod pole lubatud.' });
 
@@ -169,7 +186,7 @@ async function route(request, response, url) {
       const playerEndsAt = null;
       room.players.set(id, {
         id, playerKey, name, score: 0, correct: 0, attempts: 0,
-        finished: false, question: null, lastPrompt: null,
+        finished: false, question: null, lastPrompt: null, wrongAnswers: [],
         endsAt: playerEndsAt, stageIndex: 0, correctInStage: 0
       });
       return send(response, 201, { playerId: id, playerKey, playerEndsAt, room: roomView(room) });
@@ -205,7 +222,7 @@ async function route(request, response, url) {
 
       player.lastPrompt = `${prompt.level}:${prompt.first}${prompt.operator}${prompt.second}`;
       const scoreLevel = room.levels[player.stageIndex];
-      player.question = { level: prompt.level, scoreLevel, answer: prompt.answer };
+      player.question = { level: prompt.level, scoreLevel, first: prompt.first, second: prompt.second, operator: prompt.operator, answer: prompt.answer };
       return send(response, 200, {
         question: {
           operation: room.operation,
@@ -238,14 +255,14 @@ async function route(request, response, url) {
         return send(response, 400, { error: 'Vastus või küsimus puudub.' });
       }
 
-      // Start each player's 90-second run only when they submit their first answer.
-      if (room.timed && !player.endsAt) player.endsAt = Date.now() + 90000;
+      // Start each player's selected run only when they submit their first answer.
+      if (room.timed && !player.endsAt) player.endsAt = Date.now() + room.durationSeconds * 1000;
 
       const right = answer === player.question.answer;
       player.attempts += 1;
       if (right) {
         player.correct += 1;
-        player.score += player.question.scoreLevel;
+        player.score += 1;
         if (player.stageIndex < room.levels.length - 1) {
           player.correctInStage += 1;
           if (player.correctInStage >= 10) {
@@ -253,8 +270,17 @@ async function route(request, response, url) {
             player.correctInStage = 0;
           }
         }
+        player.question = null;
+      } else {
+        player.wrongAnswers.push({
+          first: player.question.first,
+          operator: player.question.operator,
+          second: player.question.second,
+          submittedAnswer: answer,
+          correctAnswer: player.question.answer,
+          attemptedAt: Date.now()
+        });
       }
-      player.question = null;
       return send(response, 200, { right, playerEndsAt: player.endsAt, room: roomView(room) });
     }
 
